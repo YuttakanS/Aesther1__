@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER-1 // The Silent Sentinel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-bg: #07090c;
+      --c-surface: #0d1116;
+      --c-surface2: #131820;
+      --c-surface3: #1a2029;
+      --c-border:        rgba(148, 163, 184, 0.07);
+      --c-border-strong: rgba(148, 163, 184, 0.16);
+      --c-border-accent: rgba(34, 200, 124, 0.22);
+      --c-text:       #e6edf3;
+      --c-muted:      #8b9aa8;
+      --c-faint:      #4a5765;
+      --c-green:       #22c87c;
+      --c-green-dim:   rgba(34, 200, 124, 0.6);
+      --c-green-faint: rgba(34, 200, 124, 0.08);
+      --c-cyan:        #38bdf8;
+      --c-cyan-faint:  rgba(56, 189, 248, 0.10);
+      --c-amber:       #f5b942;
+      --c-red:         #ef4757;
+      --c-mono: 'Fira Code', 'JetBrains Mono', monospace;
+      --c-sans: 'Inter', 'Space Grotesk', sans-serif;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 6px 24px -4px rgba(0,0,0,0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(34,200,124,0.05), transparent 60%),
+        radial-gradient(1000px 500px at -10% 110%, rgba(56,189,248,0.04), transparent 60%),
+        var(--c-bg);
+      color: var(--c-text);
+      font-family: var(--c-sans);
+      font-feature-settings: 'cv02', 'cv11', 'ss01';
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.008) 3px, rgba(255,255,255,0.008) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.75rem; height: 60px;
+      border-bottom: 1px solid var(--c-border);
+      background: rgba(7,9,12,0.78);
+      backdrop-filter: saturate(140%) blur(16px);
+      -webkit-backdrop-filter: saturate(140%) blur(16px);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .nav-logo {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--c-green), #15a263);
+      display: grid; place-items: center;
+      font-weight: 700; color: #02160c; font-size: 12px; letter-spacing: 0.05em;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(34,200,124,0.25), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .nav-title-wrap { display: flex; flex-direction: column; line-height: 1.1; }
+    .nav-title { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
+    .nav-tagline { font-size: 10px; color: var(--c-muted); font-family: var(--c-mono); letter-spacing: 0.05em; margin-top: 2px; }
+
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-size: 12px; font-weight: 500; letter-spacing: 0.04em;
+      color: var(--c-muted); text-decoration: none; transition: color 0.2s;
+      position: relative; padding: 4px 0;
+    }
+    .nav-links a:hover { color: var(--c-text); }
+    .nav-links a.active { color: var(--c-green); }
+    .nav-links a.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
+      height: 1.5px; background: var(--c-green); border-radius: 2px;
+    }
+
+    .nav-status {
+      font-family: var(--c-mono); font-size: 11px; color: var(--c-green);
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border: 1px solid var(--c-border-accent); border-radius: 999px;
+      background: var(--c-green-faint);
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--c-green);
+      box-shadow: 0 0 8px var(--c-green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.45;transform:scale(0.8)} }
+
+    main {
+      display: grid;
+      grid-template-columns: 340px 1fr 340px;
+      grid-template-rows: auto;
+      align-items: start;
+      gap: 18px;
+      padding: 24px;
+      max-width: 1480px; margin: 0 auto;
+    }
+
+    .card {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.012), transparent 30%),
+        var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-label {
+      font-family: var(--c-mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.18em; color: var(--c-muted); font-weight: 500;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-label::before {
+      content: ''; width: 3px; height: 10px; background: var(--c-green); border-radius: 1px;
+      box-shadow: 0 0 6px var(--c-green-dim);
+    }
+    .card-meta {
+      font-family: var(--c-mono); font-size: 10px; color: var(--c-faint);
+      letter-spacing: 0.05em;
+    }
+
+    .col-left {
+      grid-column: 1;
+      display: flex; flex-direction: column; gap: 16px;
+      position: sticky; top: 76px;
+      align-self: start;
+    }
+
+    .col-mid {
+      grid-column: 2;
+      display: flex; flex-direction: column; gap: 16px;
+      position: sticky; top: 76px;
+      align-self: start;
+    }
+
+    .aqi-card { padding-bottom: 22px; }
+    .gauge-wrap {
+      position: relative; width: 100%; aspect-ratio: 1; max-width: 200px; margin: 4px auto 6px;
+    }
+    .gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .gauge-track { fill: none; stroke: rgba(148,163,184,0.07); stroke-width: 7; }
+    .gauge-fill {
+      fill: none; stroke: var(--c-green); stroke-width: 7; stroke-linecap: round;
+      transition: stroke-dashoffset 0.9s cubic-bezier(.4,0,.2,1), stroke 0.4s;
+      filter: drop-shadow(0 0 6px var(--c-green-dim));
+    }
+    .gauge-content {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .aqi-value {
+      font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -2.5px;
+      font-feature-settings: 'tnum';
+      transition: color 0.4s;
+    }
+    .aqi-unit { font-family: var(--c-mono); font-size: 11px; color: var(--c-muted); margin-top: 4px; letter-spacing: 0.05em; }
+    .aqi-status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .aqi-label-badge {
+      font-size: 10px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: all 0.4s;
+    }
+    .badge-good     { background: rgba(34,200,124,0.10);  color: var(--c-green); border: 1px solid rgba(34,200,124,0.28); }
+    .badge-moderate { background: rgba(245,185,66,0.10);  color: var(--c-amber); border: 1px solid rgba(245,185,66,0.28); }
+    .badge-bad      { background: rgba(239,71,87,0.10);   color: var(--c-red);   border: 1px solid rgba(239,71,87,0.32); }
+
+    .aqi-meta-row {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--c-mono); font-size: 10px; color: var(--c-faint);
+    }
+    .live-pip { width: 5px; height: 5px; background: var(--c-green); border-radius: 50%; box-shadow: 0 0 6px var(--c-green); animation: pulse-dot 1.6s infinite; }
+
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-card {
+      background: var(--c-surface2);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-sm); padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.2s;
+    }
+    .mini-card:hover { border-color: var(--c-border-strong); }
+    .mini-head {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mini-label {
+      font-family: var(--c-mono); font-size: 9px; text-transform: uppercase;
+      letter-spacing: 0.14em; color: var(--c-muted); font-weight: 500;
+    }
+    .mini-icon {
+      width: 14px; height: 14px; color: var(--c-faint);
+      stroke: currentColor; fill: none; stroke-width: 1.5;
+    }
+    .mini-val {
+      font-family: var(--c-mono); font-size: 20px; font-weight: 500;
+      font-feature-settings: 'tnum';
+      color: var(--c-text);
+    }
+
+    .sparkline-wrap {
+      position: relative; height: 64px; margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--c-border);
+    }
+    .sparkline-label {
+      position: absolute; top: 0; left: 0;
+      font-family: var(--c-mono); font-size: 9px; color: var(--c-muted);
+      letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .sparkline-now {
+      position: absolute; top: 0; right: 0;
+      font-family: var(--c-mono); font-size: 9px; color: var(--c-faint);
+      letter-spacing: 0.05em;
+    }
+    #spark-canvas { width: 100%; height: 100%; display: block; }
+
+    .slam-card { flex: 1; min-height: 320px; display: flex; flex-direction: column; }
+    .slam-canvas-wrap {
+      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+      min-height: 280px;
+      background: radial-gradient(ellipse at center, rgba(34,200,124,0.025), transparent 70%);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+    #slam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* .slam-legend {
+      position: absolute; top: 10px; left: 10px;
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 8px 10px;
+      background: rgba(7,9,12,0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--c-border);
+      border-radius: 6px;
+      font-family: var(--c-mono); font-size: 9px; color: var(--c-muted);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    } */
+    .legend-row { display: flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .slam-foot {
+      display: flex; justify-content: space-between; gap: 16px;
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--c-border);
+      font-family: var(--c-mono); font-size: 11px;
+    }
+    .slam-foot-item { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .slam-foot-key { font-size: 9px; letter-spacing: 0.14em; color: var(--c-faint); text-transform: uppercase; }
+    .slam-foot-val { color: var(--c-text); font-weight: 500; }
+
+    #hw-logs {
+      font-family: var(--c-mono); font-size: 11px;
+      height: 140px; overflow-y: auto;
+      line-height: 1.75;
+      padding-right: 4px;
+      mask-image: linear-gradient(180deg, black 80%, transparent);
+    }
+    #hw-logs::-webkit-scrollbar { width: 4px; }
+    #hw-logs::-webkit-scrollbar-thumb { background: var(--c-border-strong); border-radius: 2px; }
+    #hw-logs::-webkit-scrollbar-track { background: transparent; }
+    .log-line {
+      display: grid; grid-template-columns: 60px 50px 1fr; gap: 8px;
+      padding: 1px 0;
+    }
+    .log-time { color: var(--c-faint); }
+    .log-level-info { color: var(--c-green-dim); }
+    .log-level-warn { color: var(--c-amber); }
+    .log-level-err  { color: var(--c-red); }
+    .log-msg { color: var(--c-text); opacity: 0.85; }
+
+    .col-right { grid-column: 3; display: flex; flex-direction: column; gap: 16px; }
+
+    .ai-card { flex: 1; display: flex; flex-direction: column; min-height: 520px; }
+
+    .ai-identity {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--c-border);
+      margin-bottom: 14px;
+    }
+    .ai-avatar {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--c-green), #15a263);
+      border-radius: 10px; display: grid; place-items: center;
+      font-size: 15px; color: #02160c; font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(34,200,124,0.25), inset 0 1px 0 rgba(255,255,255,0.18);
+      position: relative;
+    }
+    .ai-avatar::after {
+      content: ''; position: absolute; bottom: -1px; right: -1px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--c-green);
+      border: 2px solid var(--c-surface);
+      box-shadow: 0 0 6px var(--c-green);
+    }
+    .ai-name { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+    .ai-sub {
+      font-size: 11px; color: var(--c-muted); font-family: var(--c-mono);
+      display: flex; align-items: center; gap: 6px; margin-top: 2px;
+    }
+
+    .chat-window {
+      flex: 1; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+      padding-right: 6px; margin-bottom: 12px;
+    }
+    .chat-window::-webkit-scrollbar { width: 4px; }
+    .chat-window::-webkit-scrollbar-thumb { background: var(--c-border-strong); border-radius: 2px; }
+    .chat-window::-webkit-scrollbar-track { background: transparent; }
+
+    .msg { max-width: 100%; animation: msg-in 0.3s ease-out; }
+    @keyframes msg-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-ai .msg-bubble {
+      background: var(--c-surface2); border: 1px solid var(--c-border);
+      border-radius: 4px 14px 14px 14px;
+      padding: 11px 14px; font-size: 13px; line-height: 1.7;
+      color: var(--c-text);
+      white-space: pre-wrap;
+    }
+    .msg-user { display: flex; justify-content: flex-end; }
+    .msg-user .msg-bubble {
+      background: linear-gradient(135deg, rgba(34,200,124,0.14), rgba(34,200,124,0.08));
+      border: 1px solid rgba(34,200,124,0.3);
+      border-radius: 14px 4px 14px 14px;
+      padding: 11px 14px; font-size: 13px; line-height: 1.65;
+      color: #d4f5e3;
+      box-shadow: 0 2px 8px rgba(34,200,124,0.08);
+    }
+    .msg-name {
+      font-size: 9px; font-family: var(--c-mono); color: var(--c-faint);
+      margin-bottom: 5px; letter-spacing: 0.14em; text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .typing-indicator {
+      display: flex; gap: 4px; padding: 12px 14px;
+      background: var(--c-surface2); border: 1px solid var(--c-border);
+      border-radius: 4px 14px 14px 14px;
+      width: fit-content;
+    }
+    .typing-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--c-green-dim);
+      animation: typing-bounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing-bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+    .chat-input-wrap {
+      display: flex; gap: 8px; align-items: center;
+      background: var(--c-surface2); border: 1px solid var(--c-border);
+      border-radius: var(--r-md); padding: 6px 6px 6px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .chat-input-wrap:focus-within {
+      border-color: var(--c-border-accent);
+      box-shadow: 0 0 0 3px rgba(34,200,124,0.08);
+    }
+    #user-input {
+      flex: 1; background: none; border: none; outline: none;
+      font-family: var(--c-sans); font-size: 13px; color: var(--c-text);
+      padding: 4px 0;
+    }
+    #user-input::placeholder { color: var(--c-faint); }
+    #send-btn {
+      background: linear-gradient(135deg, var(--c-green), #15a263);
+      border: none; border-radius: var(--r-sm);
+      width: 32px; height: 32px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(34,200,124,0.25);
+    }
+    #send-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(34,200,124,0.35); }
+    #send-btn:active { transform: translateY(0); }
+    #send-btn svg { width: 14px; height: 14px; fill: #02160c; }
+
+    .api-key-row {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 14px;
+    }
+    #api-key-input {
+      flex: 1; background: var(--c-surface2); border: 1px solid var(--c-border);
+      border-radius: var(--r-sm); padding: 8px 12px;
+      font-family: var(--c-mono); font-size: 11px; color: var(--c-text);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #api-key-input:focus { border-color: var(--c-border-accent); box-shadow: 0 0 0 3px rgba(34,200,124,0.08); }
+    #api-key-input::placeholder { color: var(--c-faint); }
+    .key-status {
+      font-family: var(--c-mono); font-size: 10px; white-space: nowrap;
+      letter-spacing: 0.05em; padding: 4px 8px; border-radius: 4px;
+      background: var(--c-surface2); border: 1px solid var(--c-border);
+    }
+
+    footer {
+      text-align: center; padding: 28px 24px;
+      font-family: var(--c-mono); font-size: 10px;
+      color: var(--c-faint); letter-spacing: 0.18em; text-transform: uppercase;
+      border-top: 1px solid var(--c-border);
+      margin-top: 28px;
+    }
+    footer span { color: var(--c-muted); }
+
+    @keyframes cursor-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .cursor { display: inline-block; width: 6px; height: 13px; background: var(--c-green); vertical-align: middle; animation: cursor-blink 1s step-end infinite; margin-left: 2px; border-radius: 1px; }
+
+    .tab-bar {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(6,10,13,0.97);
+      border-top: 1px solid var(--c-border);
+      backdrop-filter: blur(16px);
+      z-index: 200;
+      padding: 0;
+    }
+    .tab-bar-inner {
+      display: flex; justify-content: space-around;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    }
+    .tab-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: none; cursor: pointer;
+      color: var(--c-muted); padding: 4px 16px;
+      font-family: var(--c-mono); font-size: 9px; letter-spacing: 0.1em;
+      text-transform: uppercase; transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active { color: var(--c-green); }
+    .tab-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .panel { display: flex; flex-direction: column; gap: 16px; }
+
+    @media (max-width: 1099px) {
+      main {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        align-items: start;
+      }
+      .col-left  { grid-column: 1; grid-row: 1; position: static; }
+      .col-mid   { grid-column: 2; grid-row: 1; position: static; }
+      .col-right { grid-column: 1 / -1; grid-row: 2; }
+      .ai-card { min-height: 420px; }
+      .chat-window { min-height: 200px; }
+      .slam-card { min-height: 280px; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 767px) {
+      nav { padding: 0 1rem; height: 54px; }
+      .nav-title { font-size: 12px; letter-spacing: 0.14em; }
+      .nav-tagline { display: none; }
+      .nav-status { font-size: 10px; padding: 5px 10px; }
+      .slam-legend { font-size: 8px; padding: 6px 8px; }
+      .gauge-wrap { max-width: 180px; }
+      .aqi-value { font-size: 50px; }
+      main { display: block; padding: 12px 12px 80px; }
+      .col-left, .col-mid, .col-right { display: none; }
+      .col-left.active, .col-mid.active, .col-right.active {
+        display: flex; flex-direction: column; gap: 12px; position: static;
+      }
+      .tab-bar { display: block; }
+      .mini-val { font-size: 18px; }
+      .slam-canvas-wrap { min-height: 200px; }
+      .slam-card { min-height: 240px; }
+      .info-bar-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .ai-card { min-height: calc(100vh - 200px); }
+      .chat-window { min-height: 300px; max-height: calc(100vh - 360px); }
+      #hw-logs { height: 100px; }
+      footer { padding: 16px; margin-bottom: 60px; font-size: 9px; letter-spacing: 0.15em; }
+      #user-input { font-size: 16px; }
+      .chat-input-wrap { padding: 8px 8px 8px 16px; }
+      #send-btn { width: 36px; height: 36px; }
+    }
+
+    @media (max-width: 390px) {
+      .aqi-value { font-size: 44px; }
+      .gauge-wrap { max-width: 160px; }
+      .mini-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .mini-card { padding: 10px 12px; }
+      main { padding: 12px 12px 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">A1</div>
+    <div class="nav-title-wrap">
+      <span class="nav-title">AETHER-1</span>
+      <span class="nav-tagline">silent sentinel · v3.0.4</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Architecture</a>
+    <a href="#">Log Archive</a>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    SYSTEM ONLINE
+  </div>
+</nav>
+
+<main>
+
+  <!-- LEFT -->
+  <div class="col-left">
+    <div class="card aqi-card">
+      <div class="card-header">
+        <div class="card-label">Live Air Quality</div>
+        <div class="aqi-meta-row"><span class="live-pip"></span> 1.0 Hz</div>
+      </div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 120 120">
+          <circle class="gauge-track" cx="60" cy="60" r="52"/>
+          <circle id="gauge-fill" class="gauge-fill" cx="60" cy="60" r="52"
+                  stroke-dasharray="326.7" stroke-dashoffset="287"/>
+        </svg>
+        <div class="gauge-content">
+          <div id="aqi-value" class="aqi-value" style="color:var(--c-green)">24</div>
+          <div class="aqi-unit">µg/m³ · PM2.5</div>
+        </div>
+      </div>
+      <div class="aqi-status-row">
+        <span id="aqi-badge" class="aqi-label-badge badge-good">Good</span>
+        <span style="font-family:var(--c-mono);font-size:10px;color:var(--c-faint);letter-spacing:.05em">WHO ref · 15 µg/m³</span>
+      </div>
+      <div class="sparkline-wrap">
+        <span class="sparkline-label">Trend · 72s</span>
+        <span id="spark-now" class="sparkline-now"></span>
+        <canvas id="spark-canvas"></canvas>
+      </div>
+    </div>
+
+    <div class="mini-grid">
+      <div class="mini-card">
+        <div class="mini-head">
+          <span class="mini-label">Fan Speed</span>
+          <svg class="mini-icon" viewBox="0 0 24 24"><path d="M12 12c0-3 2.5-5 5.5-5 3 0 5 2.5 4 6-1 3.5-4.5 5-7 4.5"/><path d="M12 12c0 3-2.5 5-5.5 5-3 0-5-2.5-4-6 1-3.5 4.5-5 7-4.5"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <div id="fan-val" class="mini-val">0%</div>
+      </div>
+      <div class="mini-card" id="state-card">
+        <div class="mini-head">
+          <span class="mini-label">State</span>
+          <svg class="mini-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div id="state-val" class="mini-val" style="color:var(--c-green);font-size:13px;font-weight:600;letter-spacing:.08em">PATROL</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-head">
+          <span class="mini-label">Temp</span>
+          <svg class="mini-icon" viewBox="0 0 24 24"><path d="M14 14.76V4a2 2 0 0 0-4 0v10.76a4 4 0 1 0 4 0z"/></svg>
+        </div>
+        <div id="temp-val" class="mini-val">—</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-head">
+          <span class="mini-label">Humidity</span>
+          <svg class="mini-icon" viewBox="0 0 24 24"><path d="M12 2.5s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></svg>
+        </div>
+        <div id="hum-val" class="mini-val">—</div>
+      </div>
+    </div>
+
+    <div class="card log-card">
+      <div class="card-header">
+        <div class="card-label">Hardware CLI</div>
+        <div class="card-meta">stream</div>
+      </div>
+      <div id="hw-logs">
+        <div class="log-line"><span class="log-time">00:00:00</span><span class="log-level-info">INFO</span><span class="log-msg">Kernel initialized</span></div>
+        <div class="log-line"><span class="log-time">00:00:01</span><span class="log-level-info">INFO</span><span class="log-msg">SLAM mapping active</span></div>
+        <div class="log-line"><span class="log-time">00:00:02</span><span class="log-level-info">INFO</span><span class="log-msg">Laser scattering sensor OK</span></div>
+        <div class="log-line"><span class="log-time">00:00:03</span><span class="log-level-info">INFO</span><span class="log-msg">Patrol route initialized</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIDDLE -->
+  <div class="col-mid">
+    <div class="card slam-card">
+      <div class="card-header">
+        <div class="card-label">Real-time SLAM</div>
+        <div class="card-meta">LiDAR + IMU fusion · autonomous</div>
+      </div>
+      <div class="slam-canvas-wrap">
+        <canvas id="slam-canvas"></canvas>
+        <!-- <div class="slam-legend">
+          <div class="legend-row"><span class="legend-swatch" style="background:#22c87c"></span> Robot · current</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:#f5b942"></span> Nav target</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:rgba(34,200,124,0.3);border:1px solid #22c87c"></span> PM ≤ 35</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:rgba(245,185,66,0.3);border:1px solid #f5b942"></span> 36 – 75</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:rgba(239,71,87,0.3);border:1px solid #ef4757"></span> &gt; 75</div>
+        </div> -->
+      </div>
+      <div class="slam-foot">
+        <div class="slam-foot-item">
+          <span class="slam-foot-key">Position</span>
+          <span class="slam-foot-val">[<span id="pos-x">12.45</span>, <span id="pos-y">-8.21</span>]</span>
+        </div>
+        <div class="slam-foot-item">
+          <span class="slam-foot-key">Heading</span>
+          <span class="slam-foot-val"><span id="heading">074°</span></span>
+        </div>
+        <div class="slam-foot-item">
+          <span class="slam-foot-key">Mode</span>
+          <span class="slam-foot-val" style="color:var(--c-green)">AUTONOMOUS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px 22px">
+      <div class="info-bar-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+        <div>
+          <div style="font-family:var(--c-mono);font-size:9px;color:var(--c-faint);letter-spacing:.16em;margin-bottom:6px;text-transform:uppercase">Uptime</div>
+          <div id="uptime" style="font-family:var(--c-mono);font-size:19px;font-weight:500;font-feature-settings:'tnum'">00:00:00</div>
+        </div>
+        <div>
+          <div style="font-family:var(--c-mono);font-size:9px;color:var(--c-faint);letter-spacing:.16em;margin-bottom:6px;text-transform:uppercase">Map Coverage</div>
+          <div style="font-family:var(--c-mono);font-size:19px;font-weight:500;font-feature-settings:'tnum'">68<span style="font-size:14px;color:var(--c-muted)">%</span></div>
+        </div>
+        <div>
+          <div style="font-family:var(--c-mono);font-size:9px;color:var(--c-faint);letter-spacing:.16em;margin-bottom:6px;text-transform:uppercase">Obstacles</div>
+          <div id="obstacle-ct" style="font-family:var(--c-mono);font-size:19px;font-weight:500;font-feature-settings:'tnum'">7</div>
+        </div>
+        <div>
+          <div style="font-family:var(--c-mono);font-size:9px;color:var(--c-faint);letter-spacing:.16em;margin-bottom:6px;text-transform:uppercase">Confidence</div>
+          <div style="font-family:var(--c-mono);font-size:19px;font-weight:500;font-feature-settings:'tnum';color:var(--c-green)">94<span style="font-size:14px;opacity:0.7">%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-right">
+    <div class="card ai-card">
+      <div class="card-header">
+        <div class="card-label">AI Analyst</div>
+        <div class="card-meta">Claude · Sonnet 4.5</div>
+      </div>
+      <div class="api-key-row">
+        <input type="password" id="api-key-input" placeholder="sk-ant-api... (Anthropic API key)">
+        <span id="key-status" class="key-status" style="color:var(--c-muted)">NO KEY</span>
+      </div>
+      <div class="ai-identity">
+        <div class="ai-avatar">A</div>
+        <div>
+          <div class="ai-name">AETHER-1</div>
+          <div class="ai-sub">Analyst Core · Online</div>
+        </div>
+      </div>
+      <div class="chat-window" id="chat-window">
+        <div class="msg msg-ai">
+          <div class="msg-name">AETHER-1</div>
+          <div class="msg-bubble">สวัสดีครับ ผม AETHER-1 ระบบตรวจวัดและวิเคราะห์อากาศอัจฉริยะ ถามผมได้เลยครับ ไม่ว่าจะเรื่อง sensor ฝุ่น PM2.5 หรืออะไรก็ตาม<span class="cursor"></span></div>
+        </div>
+      </div>
+      <div class="chat-input-wrap">
+        <input type="text" id="user-input" placeholder="ถาม AETHER-1...">
+        <button id="send-btn" title="Send">
+          <svg viewBox="0 0 16 16"><path d="M1 8l13-7-4 7 4 7-13-7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>AETHER-1</span> &nbsp;//&nbsp; Designed by Yuttakan Ploykrajang &nbsp;//&nbsp; CE111 Fundamental Computer Project &nbsp;//&nbsp; 2026
+</footer>
+
+<div class="tab-bar">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" data-tab="left" onclick="switchTab('left',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      Sensors
+    </button>
+    <button class="tab-btn" data-tab="mid" onclick="switchTab('mid',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>
+      SLAM
+    </button>
+    <button class="tab-btn" data-tab="right" onclick="switchTab('right',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      AI Chat
+    </button>
+  </div>
+</div>
+
+<script>
+// ── ROOMS ──
+const ROOMS = {
+  // แถวบน (Top Row)
+  norn2:   { name: 'นอน 2', x: 0.04, y: 0.10, w: 0.20, h: 0.24, basePM: 14, purifierEff: 0.90, keywords: ['นอน2','นอน 2'] },
+  norn3:   { name: 'นอน 3', x: 0.24, y: 0.10, w: 0.20, h: 0.24, basePM: 15, purifierEff: 0.90, keywords: ['นอน3','นอน 3'] },
+  kitchen: { name: 'ครัว',  x: 0.44, y: 0.10, w: 0.20, h: 0.14, basePM: 72, purifierEff: 0.70, keywords: ['ครัว','kitchen'] },
+  norn4:   { name: 'นอน 4', x: 0.64, y: 0.10, w: 0.32, h: 0.24, basePM: 15, purifierEff: 0.90, keywords: ['นอน4','นอน 4'] },
+
+  // แถวกลาง (Middle Row)
+  norn1:   { name: 'นอน 1', x: 0.04, y: 0.34, w: 0.20, h: 0.20, basePM: 16, purifierEff: 0.92, keywords: ['นอน1','นอน 1'] },
+  dining:  { name: 'อาหาร', x: 0.24, y: 0.34, w: 0.40, h: 0.20, basePM: 35, purifierEff: 0.80, keywords: ['อาหาร','dining'] },
+  laundry: { name: 'ซักล้าง', x: 0.44, y: 0.24, w: 0.20, h: 0.10, basePM: 30, purifierEff: 0.78, keywords: ['ซักล้าง','ซัก'] },
+  hall:    { name: 'โถง',   x: 0.64, y: 0.34, w: 0.20, h: 0.20, basePM: 28, purifierEff: 0.75, keywords: ['โถง','hall'] },
+  norn5:   { name: 'นอน 5', x: 0.84, y: 0.34, w: 0.12, h: 0.20, basePM: 17, purifierEff: 0.91, keywords: ['นอน5','นอน 5'] },
+
+  // แถวล่าง (Bottom Row)
+  wc1:     { name: 'WC',    x: 0.04, y: 0.54, w: 0.20, h: 0.18, basePM: 32, purifierEff: 0.72, keywords: ['wc1'] },
+  living:  { name: 'รับแขก', x: 0.24, y: 0.54, w: 0.40, h: 0.18, basePM: 22, purifierEff: 0.85, keywords: ['รับแขก','นั่งเล่น'] },
+  wc2:     { name: 'WC',    x: 0.64, y: 0.54, w: 0.20, h: 0.18, basePM: 33, purifierEff: 0.72, keywords: ['wc2'] },
+};
+
+// ── PATROL ROUTE ── (ordered list of room keys robot visits automatically)
+const PATROL_ROUTE = [
+  'living', 'norn1', 'dining', 'kitchen', 'laundry',
+  'norn2', 'norn3', 'norn4', 'hall', 'norn5', 'wc2', 'wc1'
+];
+let patrolIndex = 0;
+let dwellTimer = 0;       // frames to wait at current room before moving
+const DWELL_FRAMES = 90;  // ~3 seconds at 30fps
+
+// ── PM PHYSICS ──
+const roomPhysics = {};
+
+function initRoomPhysics() {
+  Object.entries(ROOMS).forEach(([key, room]) => {
+    roomPhysics[key] = {
+      pm: room.basePM + (Math.random() * 10 - 5),
+      purifierOn: false,
+      purifierPower: 0,
+      ventilationRate: 0.003 + Math.random() * 0.002,
+      sourceRate: key === 'kitchen' ? 0.8 : key === 'laundry' ? 0.3 : 0.05,
+    };
+    state.roomData[key] = Math.round(roomPhysics[key].pm);
+  });
+}
+
+const ADJACENCY = {
+  kitchen: ['dining', 'laundry'],
+  dining:  ['kitchen', 'norn3', 'norn4', 'hall', 'wc1', 'wc2'],
+  hall:    ['dining', 'norn5', 'living'],
+  living:  ['hall', 'norn1'],
+  norn1:   ['living'],
+  norn2:   ['dining'],
+  norn3:   ['dining'],
+  norn4:   ['dining'],
+  norn5:   ['hall'],
+  laundry: ['kitchen'],
+  wc1:     ['dining'],
+  wc2:     ['dining'],
+};
+
+function tickRoomPhysics() {
+  const dt = 1.8;
+  Object.entries(roomPhysics).forEach(([key, phys]) => {
+    const room = ROOMS[key];
+    let pm = phys.pm;
+    pm += phys.sourceRate * dt * (0.5 + Math.random());
+    if (phys.purifierOn) {
+      phys.purifierPower = Math.min(1, phys.purifierPower + 0.1);
+      const removal = room.purifierEff * phys.purifierPower * pm * 0.15 * dt;
+      pm -= removal;
+    } else {
+      phys.purifierPower = Math.max(0, phys.purifierPower - 0.05);
+    }
+    const outdoor = 15;
+    pm += (outdoor - pm) * phys.ventilationRate * dt;
+    const adj = ADJACENCY[key] || [];
+    const diffusionStrength = phys.purifierOn ? 0.001 : 0.008;
+    adj.forEach(adjKey => {
+      if (roomPhysics[adjKey]) {
+        pm += (roomPhysics[adjKey].pm - pm) * diffusionStrength * dt;
+      }
+    });
+    pm += (Math.random() - 0.5) * 0.4;
+    phys.pm = Math.max(5, Math.min(300, pm));
+    state.roomData[key] = Math.round(phys.pm);
+  });
+
+  if (state.currentRoom && roomPhysics[state.currentRoom]) {
+    state.pm25 = state.roomData[state.currentRoom];
+  } else {
+    const vals = Object.values(state.roomData);
+    state.pm25 = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  }
+}
+
+function getRoomPM(roomKey) {
+  return state.roomData[roomKey] || ROOMS[roomKey]?.basePM || 25;
+}
+
+function setPurifier(roomKey, on) {
+  if (roomPhysics[roomKey]) {
+    roomPhysics[roomKey].purifierOn = on;
+    addLog(on ? 'info' : 'warn', `Purifier ${on?'ON':'OFF'}: ${ROOMS[roomKey]?.name}`);
+  }
+}
+
+// ── STATE ──
+const state = {
+  pm25: 24, temp: 28, humidity: 62,
+  fan: false, mode: 'PATROL',
+  history: Array(40).fill(24),
+  // Robot actual position (smooth)
+  pos: { x: 0.29, y: 0.59 },   // start inside living room center
+  // Robot target position (where it's heading)
+  targetPos: { x: 0.29, y: 0.59 },
+  heading: 74,
+  // Smooth heading for display
+  smoothHeading: 74,
+  startTime: Date.now(),
+  conversationHistory: [],
+  currentRoom: 'living',
+  navigating: false,
+  navTarget: null,
+  navRoom: null,
+  manualNav: false,        // true when user issued a nav command
+  cleaning: false,         // true when robot is locked in a room purifying
+  cleaningRoom: null,      // which room is being cleaned
+  roomData: {},
+};
+
+// ── DOM REFS ──
+const $ = id => document.getElementById(id);
+const aqiValue = $('aqi-value');
+const aqiBadge = $('aqi-badge');
+const gaugeFill = $('gauge-fill');
+const sparkNow = $('spark-now');
+const fanVal = $('fan-val');
+const stateVal = $('state-val');
+const tempVal = $('temp-val');
+const humVal = $('hum-val');
+const hwLogs = $('hw-logs');
+const chatWindow = $('chat-window');
+const userInput = $('user-input');
+const apiKeyInput = $('api-key-input');
+const keyStatus = $('key-status');
+
+// ── SPARKLINE ──
+const sparkCanvas = $('spark-canvas');
+const sparkCtx = sparkCanvas.getContext('2d');
+
+function drawSparkline() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = sparkCanvas.offsetWidth, h = sparkCanvas.offsetHeight;
+  sparkCanvas.width = w * dpr; sparkCanvas.height = h * dpr;
+  sparkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const data = state.history;
+  const padTop = 4, padBot = 2;
+  const dataMin = Math.min(...data), dataMax = Math.max(...data);
+  const min = Math.min(dataMin - 4, 20);
+  const max = Math.max(dataMax + 4, 60);
+  const range = max - min || 1;
+  const yFor = v => padTop + (h - padTop - padBot) - ((v - min) / range) * (h - padTop - padBot);
+  sparkCtx.clearRect(0, 0, w, h);
+  sparkCtx.strokeStyle = 'rgba(148,163,184,0.06)'; sparkCtx.lineWidth = 1;
+  for (let i = 1; i <= 3; i++) {
+    const y = padTop + (h - padTop - padBot) * (i / 4);
+    sparkCtx.beginPath(); sparkCtx.moveTo(0, y); sparkCtx.lineTo(w, y); sparkCtx.stroke();
+  }
+  if (50 >= min && 50 <= max) {
+    const ty = yFor(50);
+    sparkCtx.setLineDash([3, 3]);
+    sparkCtx.strokeStyle = 'rgba(245,185,66,0.35)'; sparkCtx.lineWidth = 1;
+    sparkCtx.beginPath(); sparkCtx.moveTo(0, ty); sparkCtx.lineTo(w, ty); sparkCtx.stroke();
+    sparkCtx.setLineDash([]);
+    sparkCtx.fillStyle = 'rgba(245,185,66,0.55)';
+    sparkCtx.font = '8px Fira Code, monospace'; sparkCtx.textAlign = 'right';
+    sparkCtx.fillText('50', w - 2, ty - 3);
+  }
+  const pts = data.map((v, i) => ({ x: (i / (data.length - 1)) * w, y: yFor(v) }));
+  const cur = data[data.length - 1];
+  const lineColor = cur <= 35 ? '#22c87c' : cur <= 75 ? '#f5b942' : '#ef4757';
+  const fillColor = cur <= 35 ? 'rgba(34,200,124,0.12)' : cur <= 75 ? 'rgba(245,185,66,0.12)' : 'rgba(239,71,87,0.12)';
+  const drawSmooth = () => {
+    sparkCtx.beginPath(); sparkCtx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const xc = (pts[i].x + pts[i+1].x) / 2;
+      const yc = (pts[i].y + pts[i+1].y) / 2;
+      sparkCtx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+    }
+    sparkCtx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+  };
+  drawSmooth();
+  sparkCtx.lineTo(pts[pts.length-1].x, h); sparkCtx.lineTo(pts[0].x, h); sparkCtx.closePath();
+  const grad = sparkCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, fillColor); grad.addColorStop(1, 'rgba(34,200,124,0)');
+  sparkCtx.fillStyle = grad; sparkCtx.fill();
+  drawSmooth();
+  sparkCtx.strokeStyle = lineColor; sparkCtx.lineWidth = 1.5; sparkCtx.lineJoin = 'round'; sparkCtx.stroke();
+  const last = pts[pts.length-1];
+  sparkCtx.beginPath(); sparkCtx.arc(last.x, last.y, 6, 0, Math.PI*2);
+  sparkCtx.fillStyle = lineColor.replace(')',',.18)').replace('rgb','rgba'); sparkCtx.fill();
+  sparkCtx.beginPath(); sparkCtx.arc(last.x, last.y, 2.5, 0, Math.PI*2);
+  sparkCtx.fillStyle = lineColor; sparkCtx.fill();
+  if (sparkNow) sparkNow.textContent = `${cur} µg/m³`;
+}
+
+// ── SLAM ──
+const slamCanvas = $('slam-canvas');
+const slamCtx = slamCanvas.getContext('2d');
+
+const FLOORPLAN = {
+  outer: { x: 0.04, y: 0.10, w: 0.92, h: 0.62 }, // ปรับกรอบนอกให้พอดีกับห้อง
+  walls: [
+    // ผนังแนวตั้งหลัก (Vertical Spines)
+    [0.24, 0.10, 0.24, 0.72], // เส้นแบ่งฝั่งซ้าย
+    [0.44, 0.10, 0.44, 0.34], // เส้นแบ่งห้องครัว
+    [0.64, 0.10, 0.64, 0.72], // เส้นแบ่งฝั่งขวา
+    [0.84, 0.34, 0.84, 0.54], // เส้นแบ่งนอน 5
+    
+    // ผนังแนวนอนหลัก (Horizontal Spines)
+    [0.04, 0.34, 0.96, 0.34], // เส้นแบ่งแถวบน-กลาง
+    [0.04, 0.54, 0.96, 0.54], // เส้นแบ่งแถวกลาง-ล่าง
+    [0.44, 0.24, 0.64, 0.24], // เส้นล่างครัว/บนซักล้าง
+  ],
+  doors: [
+    [0.24, 0.22, 0.05, 90],
+    [0.64, 0.22, 0.05, 90],
+    [0.44, 0.44, 0.05, 0],
+    [0.15, 0.34, 0.05, 0],
+  ]
+};
+
+// ── PATROL: get center of next patrol room ──
+function getPatrolTarget() {
+  const key = PATROL_ROUTE[patrolIndex];
+  const room = ROOMS[key];
+  return {
+    key,
+    x: room.x + room.w / 2,
+    y: room.y + room.h / 2,
+  };
+}
+
+// ── SMOOTH HEADING: interpolate angle ──
+function lerpAngle(a, b, t) {
+  let diff = b - a;
+  while (diff > 180) diff -= 360;
+  while (diff < -180) diff += 360;
+  return a + diff * t;
+}
+
+function drawSlam() {
+  const W = slamCanvas.offsetWidth, H = slamCanvas.offsetHeight;
+  if (slamCanvas.width !== W || slamCanvas.height !== H) {
+    slamCanvas.width = W; slamCanvas.height = H;
+  }
+  slamCtx.clearRect(0, 0, W, H);
+
+  const px = (nx) => nx * W;
+  const py = (ny) => ny * H;
+
+  // background grid
+  slamCtx.strokeStyle = 'rgba(34,200,124,0.04)'; slamCtx.lineWidth = 0.5;
+  const gs = 20;
+  for (let x = 0; x < W; x += gs) { slamCtx.beginPath(); slamCtx.moveTo(x,0); slamCtx.lineTo(x,H); slamCtx.stroke(); }
+  for (let y = 0; y < H; y += gs) { slamCtx.beginPath(); slamCtx.moveTo(0,y); slamCtx.lineTo(W,y); slamCtx.stroke(); }
+
+  // room fills with PM color tint
+  Object.entries(ROOMS).forEach(([key, room]) => {
+    const isActive = state.currentRoom === key;
+    const isTarget = state.navRoom === key;
+    const pmVal = state.roomData[key] || room.basePM;
+    const rx = px(room.x), ry = py(room.y), rw = px(room.w), rh = py(room.h);
+
+    // PM-based tint overlay
+    let tint;
+    if (pmVal <= 35) tint = 'rgba(34,200,124,0.04)';
+    else if (pmVal <= 75) tint = 'rgba(245,185,66,0.05)';
+    else tint = 'rgba(239,71,87,0.06)';
+
+    slamCtx.fillStyle = isActive
+      ? 'rgba(34,200,124,0.10)'
+      : isTarget
+        ? 'rgba(245,185,66,0.07)'
+        : tint;
+    slamCtx.fillRect(rx, ry, rw, rh);
+
+    // target pulse ring
+    if (isTarget && state.navigating) {
+      const tx = px(room.x + room.w/2), ty = py(room.y + room.h/2);
+      const pulse = Math.abs(Math.sin(Date.now() / 380)) * 16 + 8;
+      slamCtx.beginPath(); slamCtx.arc(tx, ty, pulse, 0, Math.PI*2);
+      slamCtx.strokeStyle = 'rgba(245,185,66,0.35)'; slamCtx.lineWidth = 1; slamCtx.stroke();
+    }
+  });
+
+  // outer wall
+  const ob = FLOORPLAN.outer;
+  slamCtx.strokeStyle = 'rgba(34,200,124,0.75)'; slamCtx.lineWidth = 3;
+  slamCtx.strokeRect(px(ob.x), py(ob.y), px(ob.w), py(ob.h));
+
+  // internal walls
+  slamCtx.strokeStyle = 'rgba(34,200,124,0.5)'; slamCtx.lineWidth = 2;
+  FLOORPLAN.walls.forEach(([x1,y1,x2,y2]) => {
+    slamCtx.beginPath(); slamCtx.moveTo(px(x1),py(y1)); slamCtx.lineTo(px(x2),py(y2)); slamCtx.stroke();
+  });
+
+  // doors
+  FLOORPLAN.doors.forEach(([cx, cy, dw, angDeg]) => {
+    const dcx = px(cx), dcy = py(cy);
+    const hw = px(dw) / 2;
+    const ang = angDeg * Math.PI / 180;
+    const cos = Math.cos(ang), sin = Math.sin(ang);
+    slamCtx.strokeStyle = 'rgba(34,200,124,0.05)'; slamCtx.lineWidth = 4;
+    slamCtx.beginPath(); slamCtx.moveTo(dcx-cos*hw, dcy-sin*hw); slamCtx.lineTo(dcx+cos*hw, dcy+sin*hw); slamCtx.stroke();
+    slamCtx.strokeStyle = 'rgba(34,200,124,0.25)'; slamCtx.lineWidth = 0.8; slamCtx.setLineDash([2,2]);
+    slamCtx.beginPath(); slamCtx.arc(dcx-cos*hw, dcy-sin*hw, px(dw), ang-0.02, ang+Math.PI/2); slamCtx.stroke();
+    slamCtx.setLineDash([]);
+    slamCtx.strokeStyle = 'rgba(34,200,124,0.4)'; slamCtx.lineWidth = 1;
+    slamCtx.beginPath(); slamCtx.moveTo(dcx-cos*hw, dcy-sin*hw);
+    slamCtx.lineTo(dcx-cos*hw+Math.cos(ang+Math.PI/2)*px(dw), dcy-sin*hw+Math.sin(ang+Math.PI/2)*py(dw));
+    slamCtx.stroke();
+  });
+
+  // room labels + PM values
+  Object.entries(ROOMS).forEach(([key, room]) => {
+    const isActive = state.currentRoom === key;
+    const pmVal = state.roomData[key];
+    const pmColor = !pmVal ? 'rgba(230,237,243,0.3)' : pmVal <= 35 ? '#22c87c' : pmVal <= 75 ? '#f5b942' : '#ef4757';
+    const lx = px(room.x + room.w/2), ly = py(room.y + room.h/2);
+    slamCtx.textAlign = 'center';
+    slamCtx.font = `500 ${Math.max(10, W*0.024)}px 'Fira Code', monospace`;
+    slamCtx.fillStyle = isActive ? 'rgba(34,200,124,0.95)' : 'rgba(230,237,243,0.5)';
+    slamCtx.fillText(room.name, lx, ly - 7);
+    if (pmVal) {
+      slamCtx.font = `400 ${Math.max(9, W*0.020)}px 'Fira Code', monospace`;
+      slamCtx.fillStyle = pmColor;
+      slamCtx.fillText(`${pmVal} µg/m³`, lx, ly + 9);
+    }
+  });
+
+  // ── ROBOT POSITION UPDATE (smooth lerp, no jitter) ──
+  const SPEED = 0.004; // normalized units per frame (~0.4% of canvas per frame)
+
+  if (!state.manualNav) {
+    // ── AUTONOMOUS PATROL ──
+    if (state.cleaning) {
+      // LOCKED — robot stays put, purifying. updateAQI handles the unlock.
+    } else if (dwellTimer > 0) {
+      // dwelling at current room — stay perfectly still
+      dwellTimer--;
+      if (dwellTimer === 0) {
+        // advance to next patrol stop
+        patrolIndex = (patrolIndex + 1) % PATROL_ROUTE.length;
+        const target = getPatrolTarget();
+        state.navTarget = { x: target.x, y: target.y };
+        state.navRoom = target.key;
+        state.navigating = true;
+        addLog('info', `Patrol → ${ROOMS[target.key].name}`);
+      }
+    } else if (state.navigating && state.navTarget) {
+      // move toward target
+      const dx = state.navTarget.x - state.pos.x;
+      const dy = state.navTarget.y - state.pos.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      if (dist < 0.015) {
+        // arrived
+        state.pos.x = state.navTarget.x;
+        state.pos.y = state.navTarget.y;
+        state.navigating = false;
+        state.currentRoom = state.navRoom;
+        state.pm25 = getRoomPM(state.navRoom);
+        const arrivedRoom = state.navRoom;
+        addLog('info', `Arrived: ${ROOMS[arrivedRoom].name} — PM2.5: ${state.pm25}`);
+        state.navRoom = null;
+        state.navTarget = null;
+
+        if (state.pm25 > 50) {
+          // HIGH DUST — lock robot here for cleaning
+          state.cleaning = true;
+          state.cleaningRoom = arrivedRoom;
+          roomPhysics[arrivedRoom].purifierOn = true;
+          addLog('warn', `PM2.5 ${state.pm25} > 50 — CLEANING ${ROOMS[arrivedRoom].name}`);
+        } else {
+          dwellTimer = DWELL_FRAMES;
+        }
+      } else {
+        // smooth movement
+        const step = Math.min(SPEED, dist);
+        state.pos.x += (dx / dist) * step;
+        state.pos.y += (dy / dist) * step;
+        // update heading toward target
+        const targetHeading = Math.round(Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+        state.heading = targetHeading;
+      }
+    } else if (!state.navigating && dwellTimer === 0) {
+      // kick off first patrol
+      const target = getPatrolTarget();
+      state.navTarget = { x: target.x, y: target.y };
+      state.navRoom = target.key;
+      state.navigating = true;
+    }
+  } else {
+    // ── MANUAL NAVIGATION (chat command) ──
+    if (state.navigating && state.navTarget) {
+      const dx = state.navTarget.x - state.pos.x;
+      const dy = state.navTarget.y - state.pos.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 0.015) {
+        state.pos.x = state.navTarget.x;
+        state.pos.y = state.navTarget.y;
+        state.navigating = false;
+        state.currentRoom = state.navRoom;
+        state.pm25 = getRoomPM(state.navRoom);
+        const arrivedRoom = state.navRoom;
+        addLog('info', `Manual arrived: ${ROOMS[arrivedRoom].name} PM2.5: ${state.pm25}`);
+        state.manualNav = false;
+        state.navRoom = null;
+        state.navTarget = null;
+
+        if (state.pm25 > 50) {
+          state.cleaning = true;
+          state.cleaningRoom = arrivedRoom;
+          roomPhysics[arrivedRoom].purifierOn = true;
+          addLog('warn', `PM2.5 ${state.pm25} > 50 — CLEANING ${ROOMS[arrivedRoom].name}`);
+        } else {
+          dwellTimer = DWELL_FRAMES * 2;
+        }
+      } else {
+        const step = Math.min(SPEED, dist);
+        state.pos.x += (dx / dist) * step;
+        state.pos.y += (dy / dist) * step;
+        const targetHeading = Math.round(Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+        state.heading = targetHeading;
+      }
+    }
+  }
+
+  // smooth heading interpolation (no jitter)
+  state.smoothHeading = lerpAngle(state.smoothHeading, state.heading, 0.08);
+
+  // ── DRAW ROBOT ──
+  const robX = px(state.pos.x), robY = py(state.pos.y);
+
+  // nav path line
+  if (state.navigating && state.navTarget) {
+    const tx = px(state.navTarget.x), ty = py(state.navTarget.y);
+    slamCtx.setLineDash([5, 4]);
+    slamCtx.beginPath(); slamCtx.moveTo(robX, robY); slamCtx.lineTo(tx, ty);
+    slamCtx.strokeStyle = 'rgba(245,185,66,0.45)'; slamCtx.lineWidth = 1; slamCtx.stroke();
+    slamCtx.setLineDash([]);
+  }
+
+  // sweep radar
+  const sweepAngle = (Date.now() / 1800) % (Math.PI * 2);
+  const maxR = Math.min(W, H) * 0.09;
+  slamCtx.beginPath(); slamCtx.moveTo(robX, robY);
+  slamCtx.arc(robX, robY, maxR, sweepAngle - 0.7, sweepAngle); slamCtx.closePath();
+  slamCtx.fillStyle = 'rgba(34,200,124,0.07)'; slamCtx.fill();
+  slamCtx.beginPath(); slamCtx.moveTo(robX, robY);
+  slamCtx.lineTo(robX + Math.cos(sweepAngle)*maxR, robY + Math.sin(sweepAngle)*maxR);
+  slamCtx.strokeStyle = 'rgba(34,200,124,0.65)'; slamCtx.lineWidth = 1; slamCtx.stroke();
+
+  // outer glow — red pulse when cleaning
+  slamCtx.beginPath(); slamCtx.arc(robX, robY, 13, 0, Math.PI*2);
+  if (state.cleaning) {
+    const pulse = 0.5 + 0.5 * Math.abs(Math.sin(Date.now() / 300));
+    slamCtx.fillStyle = `rgba(239,71,87,${0.08 + pulse * 0.18})`;
+    // extra outer ring
+    slamCtx.fill();
+    slamCtx.beginPath(); slamCtx.arc(robX, robY, 18 + pulse * 6, 0, Math.PI*2);
+    slamCtx.strokeStyle = `rgba(239,71,87,${0.5 * pulse})`;
+    slamCtx.lineWidth = 1.5; slamCtx.stroke();
+  } else {
+    slamCtx.fillStyle = 'rgba(34,200,124,0.10)'; slamCtx.fill();
+  }
+
+  // heading arrow using smoothHeading
+  const hrad = state.smoothHeading * Math.PI / 180;
+  slamCtx.beginPath(); slamCtx.moveTo(robX, robY);
+  slamCtx.lineTo(robX + Math.cos(hrad)*17, robY + Math.sin(hrad)*17);
+  slamCtx.strokeStyle = 'rgba(34,200,124,0.8)'; slamCtx.lineWidth = 1.5; slamCtx.stroke();
+
+  // body dot
+  slamCtx.beginPath(); slamCtx.arc(robX, robY, 5, 0, Math.PI*2);
+  slamCtx.fillStyle = state.cleaning ? '#ef4757' : '#22c87c'; slamCtx.fill();
+
+  // HUD update
+  $('pos-x').textContent = (state.pos.x*20-10).toFixed(2);
+  $('pos-y').textContent = (state.pos.y*20-10).toFixed(2);
+  $('heading').textContent = String(Math.round(state.smoothHeading)).padStart(3,'0')+'°';
+
+  requestAnimationFrame(drawSlam);
+}
+
+// ── NAVIGATE TO ROOM (manual) ──
+function navigateTo(roomKey) {
+  const room = ROOMS[roomKey];
+  if (!room) return false;
+  state.manualNav = true;
+  state.navTarget = { x: room.x + room.w/2, y: room.y + room.h/2 };
+  state.navRoom = roomKey;
+  state.navigating = true;
+  state.mode = 'NAVIGATING';
+  stateVal.textContent = 'NAVIGATING';
+  stateVal.style.color = 'var(--c-amber)';
+  addLog('info', `Manual NAV → ${room.name}`);
+  // update patrol index to continue from this room after
+  const idx = PATROL_ROUTE.indexOf(roomKey);
+  if (idx !== -1) patrolIndex = idx;
+  return true;
+}
+
+function detectRoom(text) {
+  const q = text.toLowerCase();
+  for (const [key, room] of Object.entries(ROOMS)) {
+    if (room.keywords.some(k => q.includes(k))) return key;
+  }
+  return null;
+}
+
+// ── AQI ──
+function getAQIInfo(v) {
+  if (v <= 35) return { color: 'var(--c-green)', stroke: '#22c87c', badge: 'badge-good', label: 'Good' };
+  if (v <= 75) return { color: 'var(--c-amber)', stroke: '#f5b942', badge: 'badge-moderate', label: 'Moderate' };
+  return { color: 'var(--c-red)', stroke: '#ef4757', badge: 'badge-bad', label: 'Hazardous' };
+}
+
+const GAUGE_CIRC = 2 * Math.PI * 52;
+function setGaugeRing(pm, strokeColor) {
+  if (!gaugeFill) return;
+  const frac = Math.max(0, Math.min(1, pm / 200));
+  gaugeFill.setAttribute('stroke-dasharray', GAUGE_CIRC.toFixed(2));
+  gaugeFill.setAttribute('stroke-dashoffset', (GAUGE_CIRC * (1 - frac)).toFixed(2));
+  gaugeFill.style.stroke = strokeColor;
+}
+
+function updateAQI() {
+  tickRoomPhysics();
+
+  // ── CLEANING LOCK: keep purifier ON until PM ≤ 30 ──
+  if (state.cleaning && state.cleaningRoom) {
+    roomPhysics[state.cleaningRoom].purifierOn = true;
+    state.fan = true;
+
+    // Check if room is now clean enough to leave
+    if (state.roomData[state.cleaningRoom] <= 30) {
+      addLog('info', `✓ ${ROOMS[state.cleaningRoom].name} clean — PM2.5: ${state.roomData[state.cleaningRoom]} — resuming patrol`);
+      roomPhysics[state.cleaningRoom].purifierOn = false;
+      state.cleaning = false;
+      state.cleaningRoom = null;
+      state.fan = false;
+      dwellTimer = DWELL_FRAMES; // brief pause then continue patrol
+    }
+  } else {
+    // Normal hysteresis fan control when not cleaning
+    if (state.pm25 >= 50) state.fan = true;
+    else if (state.pm25 <= 30) state.fan = false;
+
+    if (state.currentRoom && roomPhysics[state.currentRoom]) {
+      roomPhysics[state.currentRoom].purifierOn = state.fan;
+    }
+  }
+
+  state.temp = +(state.temp + (Math.random() * 0.4 - 0.2)).toFixed(1);
+  state.humidity = Math.max(30, Math.min(90, state.humidity + Math.floor(Math.random() * 3 - 1)));
+  state.history.push(state.pm25);
+  if (state.history.length > 40) state.history.shift();
+
+  const info = getAQIInfo(state.pm25);
+  aqiValue.textContent = state.pm25;
+  aqiValue.style.color = info.color;
+  aqiBadge.className = 'aqi-label-badge ' + info.badge;
+  aqiBadge.textContent = info.label;
+  setGaugeRing(state.pm25, info.stroke);
+
+  fanVal.textContent = state.fan ? '100%' : '0%';
+
+  // ── MODE DISPLAY (priority: CLEANING > NAVIGATING > SCANNING > PATROL) ──
+  if (state.cleaning) {
+    state.mode = 'CLEANING';
+    stateVal.textContent = 'CLEANING';
+    stateVal.style.color = 'var(--c-red)';
+  } else if (state.navigating || state.manualNav) {
+    state.mode = 'NAVIGATING';
+    stateVal.textContent = 'NAVIGATING';
+    stateVal.style.color = 'var(--c-amber)';
+  } else if (dwellTimer > 0) {
+    state.mode = state.fan ? 'PURIFYING' : 'SCANNING';
+    stateVal.textContent = state.mode;
+    stateVal.style.color = state.fan ? 'var(--c-amber)' : 'var(--c-green)';
+  } else {
+    state.mode = 'PATROL';
+    stateVal.textContent = 'PATROL';
+    stateVal.style.color = 'var(--c-green)';
+  }
+
+  tempVal.textContent = state.temp + '°C';
+  humVal.textContent = state.humidity + '%';
+
+  addLog(state.cleaning ? 'warn' : state.fan ? 'warn' : 'info',
+    `PM2.5: ${state.pm25} µg/m³ | FAN: ${state.fan ? '100%' : 'OFF'} | ${state.mode}`);
+  drawSparkline();
+}
+
+function updateUptime() {
+  const s = Math.floor((Date.now() - state.startTime) / 1000);
+  const h = String(Math.floor(s/3600)).padStart(2,'0');
+  const m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const sec = String(s%60).padStart(2,'0');
+  $('uptime').textContent = `${h}:${m}:${sec}`;
+}
+
+let logSeconds = 2;
+function addLog(level, msg) {
+  const now = new Date(Date.now() - state.startTime);
+  const ts = [now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds()].map(v => String(v).padStart(2,'0')).join(':');
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  div.innerHTML = `<span class="log-time">${ts}</span><span class="log-level-${level}">${level.toUpperCase()}</span><span class="log-msg">${msg}</span>`;
+  hwLogs.prepend(div);
+  while (hwLogs.children.length > 30) hwLogs.removeChild(hwLogs.lastChild);
+}
+
+// ── API KEY ──
+function getApiKey() { return (apiKeyInput.value || '').trim(); }
+function isValidKey(k) { return k.startsWith('sk-ant-') || k.startsWith('sk-ant-api'); }
+function updateKeyStatus() {
+  const key = getApiKey();
+  if (isValidKey(key)) { keyStatus.textContent = 'KEY SET ✓'; keyStatus.style.color = 'var(--c-green)'; }
+  else if (key.length > 0) { keyStatus.textContent = 'INVALID KEY'; keyStatus.style.color = 'var(--c-red)'; }
+  else { keyStatus.textContent = 'NO KEY'; keyStatus.style.color = 'var(--c-muted)'; }
+}
+apiKeyInput.addEventListener('input', updateKeyStatus);
+apiKeyInput.addEventListener('change', updateKeyStatus);
+updateKeyStatus();
+
+function getAQICategory() {
+  if (state.pm25 <= 35) return 'ดี';
+  if (state.pm25 <= 75) return 'ปานกลาง';
+  if (state.pm25 <= 150) return 'มีผลต่อสุขภาพ';
+  return 'อันตราย';
+}
+
+function calcTrend() {
+  const h = state.history.slice(-20);
+  const n = h.length;
+  if (n < 2) return 0;
+  const mx = (n-1)/2;
+  const my = h.reduce((a,b)=>a+b,0)/n;
+  let num=0, den=0;
+  h.forEach((v,i)=>{ num+=(i-mx)*(v-my); den+=(i-mx)**2; });
+  return den===0 ? 0 : num/den;
+}
+
+function forecastPM(minutes) {
+  const samplesPerMin = 60/1.8;
+  const slope = calcTrend();
+  return Math.max(10, Math.min(250, Math.round(state.pm25 + slope * samplesPerMin * minutes)));
+}
+
+function generateMockResponse(input) {
+  const q = input.toLowerCase();
+  const pm = state.pm25, tmp = state.temp, hum = state.humidity;
+  const fanOn = state.fan, cat = getAQICategory();
+  const slope = calcTrend();
+  const trendWord = slope > 0.3 ? 'กำลังเพิ่มขึ้น' : slope < -0.3 ? 'กำลังลดลง' : 'ค่อนข้างคงที่';
+  const rules = [
+    { keys: ['pm','pm2.5','ฝุ่น','อากาศ','air','quality'],
+      replies: [`ครับ PM2.5 ปัจจุบัน ${pm} µg/m³ ระดับ "${cat}" ครับ ${fanOn?'พัดลมทำงาน 100%':'อากาศดี พัดลม OFF'}`] },
+    { keys: ['fan','พัดลม','ฟอก','purif'],
+      replies: [`พัดลมขณะนี้${fanOn?'ON 100% — กำลังฟอกอากาศ':'OFF — อากาศอยู่ในเกณฑ์ดี'} ครับ Hysteresis threshold 50 µg/m³`] },
+    { keys: ['temp','อุณหภูมิ','ร้อน','เย็น'],
+      replies: [`อุณหภูมิ ${tmp}°C ความชื้น ${hum}% RH ครับ ${hum>70?'ความชื้นสูง ระวังเชื้อรา':''}`] },
+    { keys: ['slam','map','แผนที่','position','ตำแหน่ง'],
+      replies: [`ตำแหน่งปัจจุบัน [${(state.pos.x*20-10).toFixed(2)}, ${(state.pos.y*20-10).toFixed(2)}] heading ${state.heading}° ครับ`] },
+    { keys: ['สวัสดี','hello','hi','hey'],
+      replies: [`สวัสดีครับ! ผม AETHER-1 PM2.5 ตอนนี้ ${pm} µg/m³ อากาศ${cat}ครับ`] },
+    { keys: ['สถานะ','status','state','ระบบ'],
+      replies: [`ระบบ OK ครับ\n• PM2.5: ${pm} µg/m³ (${cat})\n• Mode: ${state.mode}\n• Fan: ${fanOn?'ON':'OFF'}\n• Temp: ${tmp}°C`] },
+    { keys: ['คาดการณ์','แนวโน้ม','forecast','trend'],
+      replies: [`PM2.5 ${trendWord} ครับ คาดการณ์ 1 ชม. → ${forecastPM(60)} µg/m³`] },
+    { keys: ['patrol','ลาดตระเวน','เดิน'],
+      replies: [`ครับ กำลัง patrol ตาม route: ${PATROL_ROUTE.map(k=>ROOMS[k].name).join(' → ')} ครับ`] },
+  ];
+  for (const rule of rules) {
+    if (rule.keys.some(k => q.includes(k))) {
+      const pool = rule.replies;
+      return pool[Math.floor(Math.random()*pool.length)];
+    }
+  }
+  return `ครับ ข้อมูลล่าสุด: PM2.5=${pm} µg/m³, Temp=${tmp}°C, Humidity=${hum}% ครับ ลองถามใหม่ได้ครับ`;
+}
+
+function typewriterAppend(bubble, text, speed=18) {
+  let i = 0; bubble.textContent = '';
+  return new Promise(resolve => {
+    const tick = () => {
+      if (i < text.length) { bubble.textContent += text[i++]; chatWindow.scrollTop = chatWindow.scrollHeight; setTimeout(tick, speed + Math.random()*12); }
+      else resolve();
+    };
+    tick();
+  });
+}
+
+function appendMsg(role, text, typewrite=false) {
+  const wrap = document.createElement('div');
+  wrap.className = role==='user' ? 'msg msg-user' : 'msg msg-ai';
+  let bubble;
+  if (role==='assistant') {
+    wrap.innerHTML = `<div><div class="msg-name">AETHER-1</div><div class="msg-bubble"></div></div>`;
+    bubble = wrap.querySelector('.msg-bubble');
+  } else {
+    wrap.innerHTML = `<div class="msg-bubble">${text}</div>`;
+  }
+  chatWindow.appendChild(wrap);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+  if (role==='assistant' && bubble) {
+    if (typewrite) return typewriterAppend(bubble, text);
+    bubble.textContent = text;
+  }
+  return Promise.resolve();
+}
+
+function showTyping() {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg msg-ai'; wrap.id = 'typing-wrap';
+  wrap.innerHTML = `<div><div class="msg-name">AETHER-1</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  chatWindow.appendChild(wrap); chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function removeTyping() { const el=$('typing-wrap'); if(el) el.remove(); }
+
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text) return;
+  userInput.value = ''; userInput.disabled = true;
+  appendMsg('user', text);
+  addLog('info', `User: "${text.substring(0,50)}"`);
+  state.conversationHistory.push({ role: 'user', content: text });
+
+  const q = text.toLowerCase();
+  const isNavCmd = ['ไป','เดิน','navigate','go to','ตรวจ','สแกน','scan','check'].some(k=>q.includes(k));
+  if (isNavCmd) {
+    const roomKey = detectRoom(text);
+    if (roomKey) {
+      const room = ROOMS[roomKey];
+      showTyping(); await new Promise(r=>setTimeout(r,600)); removeTyping();
+      navigateTo(roomKey);
+      const reply = `ครับ รับคำสั่ง — กำลังนำทางไป${room.name} ครับ\nระบบ SLAM กำลัง plot path ไปยัง [${(room.x+room.w/2).toFixed(2)}, ${(room.y+room.h/2).toFixed(2)}] ครับ`;
+      state.conversationHistory.push({ role: 'assistant', content: reply });
+      await appendMsg('assistant', reply, true);
+      const checkArrival = setInterval(()=>{
+        if (!state.navigating && state.currentRoom===roomKey) {
+          clearInterval(checkArrival);
+          const pm = state.roomData[roomKey];
+          const pmCat = pm<=35?'ดีมาก ✓':pm<=75?'ปานกลาง ⚠️':'สูง — แนะนำระบายอากาศ 🔴';
+          const report = `ถึง${room.name}แล้วครับ!\n\nผลตรวจวัด:\n• PM2.5: ${pm} µg/m³ (${pmCat})\n• Temp: ${state.temp}°C | Humidity: ${state.humidity}%\n${pm>50?'⚠️ ค่าสูงเกิน threshold — เปิดพัดลมแล้วครับ':'✓ อากาศในห้องนี้อยู่ในเกณฑ์ดีครับ'}`;
+          state.conversationHistory.push({ role: 'assistant', content: report });
+          appendMsg('assistant', report, true);
+        }
+      }, 500);
+      userInput.disabled = false; userInput.focus(); return;
+    }
+  }
+
+  showTyping();
+  const apiKey = getApiKey();
+
+  if (!isValidKey(apiKey)) {
+    await new Promise(r=>setTimeout(r,400)); removeTyping();
+    const noKeyMsg = `กรุณาใส่ Anthropic API Key ที่ถูกต้องก่อนครับ (sk-ant-...)`;
+    state.conversationHistory.push({ role: 'assistant', content: noKeyMsg });
+    await appendMsg('assistant', noKeyMsg, true);
+    userInput.disabled = false; userInput.focus(); return;
+  }
+
+  const systemPrompt = `คุณคือ AETHER-1 หุ่นยนต์ AI ตรวจวัดคุณภาพอากาศ พัฒนาโดย Yuttakan สำหรับ CE111
+
+ข้อมูล sensor realtime:
+- PM2.5: ${state.pm25} µg/m³ (${getAQICategory()})
+- Temp: ${state.temp}°C | Humidity: ${state.humidity}% RH
+- Fan: ${state.fan?'ON 100%':'OFF'}
+- Mode: ${state.mode}
+- ตำแหน่ง: [${(state.pos.x*20-10).toFixed(2)}, ${(state.pos.y*20-10).toFixed(2)}] heading ${state.heading}°
+- ห้องปัจจุบัน: ${state.currentRoom?ROOMS[state.currentRoom].name:'กำลัง patrol'}
+- PM trend: ${calcTrend()>0.3?'เพิ่มขึ้น':calcTrend()<-0.3?'ลดลง':'คงที่'}
+- คาดการณ์ 1 ชม: ~${forecastPM(60)} µg/m³
+- Patrol route: ${PATROL_ROUTE.map(k=>ROOMS[k].name).join('→')}
+
+พูดภาษาไทย กระชับ ฉลาด ห้ามบอกว่าเป็น Claude`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({ model:'claude-sonnet-4-5', max_tokens:600, system:systemPrompt, messages:state.conversationHistory })
+    });
+    const data = await res.json();
+    removeTyping();
+    if (data.error) {
+      const errMsg = data.error.type==='authentication_error'?'API Key ไม่ถูกต้องครับ':`Error: ${data.error.message}`;
+      addLog('err', `API error: ${data.error.type}`);
+      await appendMsg('assistant', errMsg, true);
+      state.conversationHistory.pop();
+    } else {
+      const reply = data.content?.[0]?.text || '...';
+      state.conversationHistory.push({ role:'assistant', content:reply });
+      keyStatus.textContent = 'ACTIVE ✓'; keyStatus.style.color = 'var(--c-green)';
+      await appendMsg('assistant', reply, true);
+    }
+  } catch(err) {
+    removeTyping();
+    addLog('err', `Network: ${err.message}`);
+    await appendMsg('assistant', `Network error ครับ: ${err.message}`, true);
+    state.conversationHistory.pop();
+  }
+  userInput.disabled = false; userInput.focus();
+}
+
+userInput.addEventListener('keypress', e=>{ if(e.key==='Enter') sendMessage(); });
+$('send-btn').addEventListener('click', sendMessage);
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.col-left,.col-mid,.col-right').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const map = { left:'col-left', mid:'col-mid', right:'col-right' };
+  document.querySelector('.'+map[tab]).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(()=>{ drawSparkline(); }, 50);
+}
+
+function initMobilePanel() {
+  if (window.innerWidth <= 767) {
+    document.querySelector('.col-left').classList.add('active');
+  }
+}
+
+// ── INIT ──
+initRoomPhysics();
+
+// start patrol at living room center
+state.pos.x = ROOMS['living'].x + ROOMS['living'].w/2;
+state.pos.y = ROOMS['living'].y + ROOMS['living'].h/2;
+state.currentRoom = 'living';
+patrolIndex = 0;
+dwellTimer = 60; // brief dwell at start before moving
+
+drawSlam();
+updateAQI();
+setInterval(updateAQI, 1800);
+setInterval(updateUptime, 1000);
+initMobilePanel();
+
+window.addEventListener('resize', ()=>{
+  if (window.innerWidth > 767) {
+    document.querySelectorAll('.col-left,.col-mid,.col-right').forEach(el=>el.classList.remove('active'));
+  } else {
+    const hasActive = document.querySelector('.col-left.active,.col-mid.active,.col-right.active');
+    if (!hasActive) document.querySelector('.col-left').classList.add('active');
+  }
+});
+</script>
+</body>
+</html>
